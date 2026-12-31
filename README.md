@@ -37,6 +37,10 @@ Typescript utilities for working with rock climbing grades.
 - [x] Winter Ice (WI#)
 - [x] Alpine Ice (AI#)
 
+**Research reporting**
+
+- [x] IRCRA Reporting Scale (1–32)
+
 ### Help Wanted
 
 Code contributions are most welcome!
@@ -117,6 +121,29 @@ const sportToBoulder = convertGrade(
 // ''
 ```
 
+#### IRCRA Research Reporting Scale
+
+The [IRCRA reporting scale](https://ircra.rocks/reporting-grades-in-climbing-research/) (1–32) is a research coordinate separate from Sandbag's internal scores. Because the same IRCRA number can refer to different route or boulder grades, use `convertToIRCRA` and `convertFromIRCRA` to retain the source discipline:
+
+```typescript
+import { convertToIRCRA, convertFromIRCRA, convertGrade, getScoreForSort, GradeScales } from "@openbeta/sandbag";
+
+const reported = convertToIRCRA("7a", GradeScales.FRENCH); // { grade: '17', sourceScale: 'french' }
+convertFromIRCRA(reported, GradeScales.YDS); // '5.11d'
+convertFromIRCRA(reported, GradeScales.FONT); // '' (different discipline)
+
+// Converting to IRCRA via convertGrade returns the same reporting values:
+convertGrade("7a", GradeScales.FRENCH, GradeScales.IRCRA); // '17'
+
+// From IRCRA, convertGrade returns '' because the source discipline is needed:
+convertGrade("17", GradeScales.IRCRA, GradeScales.YDS); // ''
+
+// IRCRA scores use the 1–32 reporting coordinate, not Sandbag's internal score scale:
+getScoreForSort("17", GradeScales.IRCRA); // throws RangeError
+```
+
+Conversions only use published IRCRA chart entries; grades that are not in the chart return `''` rather than being extrapolated.
+
 #### Get Gradeband
 
 ```typescript
@@ -163,7 +190,7 @@ file:///Users/<userName>/sandbag/coverage/lcov-report/index.html
 
 #### How to publish a new release to NPM
 
-Submit a PR with commit message `[npm publish]`
+Submit a PR whose title starts with `[npm publish]` (from a branch in this repository, not a fork)
 
 ### Project Maintainers
 
