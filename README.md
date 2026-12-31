@@ -190,7 +190,7 @@ file:///Users/<userName>/sandbag/coverage/lcov-report/index.html
 
 #### How to publish a new release to NPM
 
-Every merge to `develop` bumps the patch version and creates a `vX.Y.Z` tag. To publish the package to npm, submit a PR whose title starts with `[npm publish]`.
+Bump `version` in `package.json` in a PR whose title starts with `[npm publish]`. Merging it publishes that version to npm (trusted publishing with provenance) and creates the matching `vX.Y.Z` tag.
 
 ### Project Maintainers
 
