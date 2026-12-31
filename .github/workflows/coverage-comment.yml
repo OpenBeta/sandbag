@@ -1,0 +1,55 @@
+name: coverage comment
+
+on:
+  workflow_run:
+    workflows: ["coverage"]
+    types:
+      - completed
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      # This workflow runs in the trusted base-repo context. Only download the
+      # report artifact produced by the unprivileged coverage workflow; never
+      # execute code from the pull request here.
+      - name: Download coverage report
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: coverage-report
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Post or update coverage comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ -z "$PR_NUMBER" ]; then
+            PR_NUMBER=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/pulls" --jq '.[0].number' 2>/dev/null || true)
+          fi
+          if [ -z "$PR_NUMBER" ] || [ ! -f coverage-report.md ]; then
+            echo "No coverage report or pull request found; skipping comment."
+            exit 0
+          fi
+
+          {
+            echo '<!-- coverage-report-comment -->'
+            cat coverage-report.md
+          } > comment-body.md
+          jq -Rs '{body: .}' comment-body.md > comment-payload.json
+
+          COMMENT_ID=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- coverage-report-comment -->")) | .id' | head -n 1)
+          if [ -n "$COMMENT_ID" ]; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${COMMENT_ID}" --input comment-payload.json > /dev/null
+          else
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --input comment-payload.json > /dev/null
+          fi

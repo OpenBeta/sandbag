@@ -5,23 +5,27 @@ on:
   push:
     branches: [develop]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: 'ubuntu-latest'
     if: "!contains(github.event.head_commit.message, 'skip ci')"
     steps:
-      - name: Setup Node.js environment
-        uses: actions/setup-node@v2.5.0
-        with:
-          node-version: '16'
-
       - name: 'Checkout Project'
-        uses: 'actions/checkout@v3'
+        uses: 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' # v4
         with:
           fetch-depth: 1
 
+      - name: Setup Node.js environment
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: 'yarn'
+
       - name: Install dependencies
-        run: yarn install --no-progress
+        run: yarn install --frozen-lockfile --no-progress
 
       - name: Lint code
         run: yarn lint
