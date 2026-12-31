@@ -1,11 +1,35 @@
-name: "coverage"
+name: coverage
+
 on:
-  pull_request_target:
-    branches:
-      - develop
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   coverage:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: ArtiomTr/jest-coverage-report-action@v2
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Collect coverage report
+        id: coverage
+        uses: ArtiomTr/jest-coverage-report-action@262a7bb0b20c4d1d6b6b026af0f008f78da72788 # v2.3.1
+        with:
+          output: report-markdown
+
+      - name: Write coverage report
+        if: always() && steps.coverage.outputs.report != ''
+        env:
+          REPORT: ${{ steps.coverage.outputs.report }}
+        run: printf '%s\n' "$REPORT" > coverage-report.md
+
+      - name: Upload coverage report
+        if: always() && steps.coverage.outputs.report != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coverage-report
+          path: coverage-report.md
