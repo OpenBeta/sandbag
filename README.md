@@ -190,7 +190,7 @@ file:///Users/<userName>/sandbag/coverage/lcov-report/index.html
 
 #### How to publish a new release to NPM
 
-Submit a PR whose title starts with `[npm publish]`
+Every merge to `develop` bumps the patch version and creates a `vX.Y.Z` tag. To publish the package to npm, submit a PR whose title starts with `[npm publish]`.
 
 ### Project Maintainers
 
