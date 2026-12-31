@@ -1,49 +1,24 @@
 name: NPM publish
 on:
-  # Runs on pushes to develop (i.e. merged PRs). Using `push` instead of
-  # `pull_request` means fork PR merges get a write GITHUB_TOKEN and repo secrets,
-  # and avoids relying on a personal PAT.
+  # Runs on pushes to develop (merged PRs). Bump `version` in package.json in
+  # the release PR; merging a PR whose title starts with `[npm publish]`
+  # publishes that version and pushes its tag.
   push:
     branches: ['develop']
 
 jobs:
-  version-bump:
-    name: 'Bump version and commit package.json'
+  npm-publish:
+    name: 'npm publish'
+    if: contains(github.event.head_commit.message, '[npm publish]')
     runs-on: ubuntu-latest
-    environment: production
-    if: "${{ !startsWith(github.event.head_commit.message, 'ci: version bump') }}"
     permissions:
+      id-token: write
       contents: write
     steps:
       - name: 'Checkout source code'
         uses: 'actions/checkout@v4'
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
           ref: 'develop'
-
-      - name: 'Automated Version Bump'
-        id: version-bump
-        uses: 'phips28/gh-action-bump-version@master'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          patch-wording: '[npm release]'
-          tag-prefix: 'v'
-          target-branch: 'develop'
-
-  npm-publish:
-    name: 'npm publish'
-    needs: version-bump
-    if: contains(github.event.head_commit.message, '[npm publish]')
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
-    steps:
-      - name: 'Checkout source code'
-        uses: 'actions/checkout@v4'
-        with:
-          ref: develop
 
       - name: 'Show current version'
         run: grep '"version"' package.json
@@ -61,3 +36,14 @@ jobs:
 
       - name: NPM publish
         run: yarn install --no-progress && yarn lint && yarn test && yarn build && npm publish --provenance --access public
+
+      - name: Tag release
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          if git ls-remote --tags origin "$TAG" | grep -q .; then
+            echo "Tag $TAG already exists"
+          else
+            git tag "$TAG"
+            git push origin "$TAG"
+          fi
