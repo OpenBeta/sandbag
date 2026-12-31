@@ -190,7 +190,7 @@ file:///Users/<userName>/sandbag/coverage/lcov-report/index.html
 
 #### How to publish a new release to NPM
 
-Submit a PR whose title starts with `[npm publish]` (from a branch in this repository, not a fork)
+Submit a PR whose title starts with `[npm publish]`
 
 ### Project Maintainers
 
