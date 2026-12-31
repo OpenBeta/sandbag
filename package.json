@@ -28,7 +28,7 @@
   "license": "MIT",
   "devDependencies": {
     "@types/jest": "^29.5.14",
-    "cross-env": "^7.0.3",
+    "cross-env": "^10.1.0",
     "csv-parser": "^3.0.0",
     "eslint": "^9.22.0",
     "husky": "^7.0.4",
