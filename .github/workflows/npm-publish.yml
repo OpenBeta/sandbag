@@ -1,6 +1,8 @@
 name: NPM publish
 on:
-  pull_request:
+  # pull_request_target gives fork PRs access to repo secrets and a write token
+  # for the post-merge bump. Both jobs check out `develop`, never the PR head.
+  pull_request_target:
     types: [ closed ]
     branches: ['develop']
 
@@ -10,18 +12,20 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     if: github.event.pull_request.merged == true
+    permissions:
+      contents: write
     steps:
       - name: 'Checkout source code'
         uses: 'actions/checkout@v4'
         with:
-          token: ${{ secrets.BOT_USER_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           ref: 'develop'
 
       - name: 'Automated Version Bump'
         id: version-bump
         uses: 'phips28/gh-action-bump-version@master'
         env:
-          GITHUB_TOKEN: ${{ secrets.BOT_USER_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           patch-wording: '[npm release]'
           tag-prefix: 'v'
