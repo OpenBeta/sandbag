@@ -3,3 +3,8 @@ src
 tsconfig.*
 jest.config.cjs
 .github
+coverage
+tsup.config.ts
+.all-contributorsrc
+flake.nix
+flake.lock
