@@ -5,6 +5,7 @@ jest.config.cjs
 .github
 coverage
 tsup.config.ts
+eslint.config.mjs
 .all-contributorsrc
 flake.nix
 flake.lock
