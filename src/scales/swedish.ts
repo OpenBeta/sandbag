@@ -53,29 +53,25 @@ const getScore = (grade: string): number | Tuple => {
     console.warn(`Unexpected grade format: ${grade} for grade scale Swedish`)
     return -1
   }
-  const [wholeMatch, basicGrade, slashGrade] = parse
+  const [, basicGrade, slashGrade] = parse
   const basicScore = findScoreRange((r: Route) => {
     return r.swedish === basicGrade
   }, routes)
 
-  if (wholeMatch !== basicGrade) {
-    // 5/5+
-    let otherGrade
-    if (slashGrade !== null) {
-      otherGrade = (basicScore as Tuple)[1] + 1
-    }
-    if (otherGrade !== undefined) {
-      const nextGrade = findScoreRange(
-        (r: Route) => r.swedish === routes[otherGrade].swedish,
-        routes
-      )
-      const basicAvg = getAvgScore(basicScore)
-      const nextGradeAvg = getAvgScore(nextGrade)
-      const tuple = getRoundedScoreTuple(basicAvg, nextGradeAvg)
-      return tuple
-    }
+  if (slashGrade === undefined || typeof basicScore === 'number') {
+    return basicScore
   }
-  return basicScore
+
+  const nextRoute = routes[basicScore[1] + 1]
+  if (nextRoute === undefined) {
+    return basicScore
+  }
+
+  const nextScore = findScoreRange(
+    (r: Route) => r.swedish === nextRoute.swedish,
+    routes
+  )
+  return getRoundedScoreTuple(getAvgScore(basicScore), getAvgScore(nextScore))
 }
 
 export default Swedish

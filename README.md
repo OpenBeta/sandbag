@@ -148,6 +148,21 @@ yarn install
 yarn test
 ```
 
+#### Swedish grade conversions
+
+The Swedish column in [`src/data/routes.csv`](./src/data/routes.csv) gives
+approximate conversions. The original PR cites the two references below.
+Their current tables were reviewed on December 31, 2026.
+
+- theCrag's trad and sport comparison table includes a dedicated Swedish
+  column. [Grades and Grade Conversions](https://www.thecrag.com/en/article/grades#trad-and-sport-grade-systems)
+- Wikipedia's free-climbing comparison groups Finland and Norway under
+  Scandinavian grades. [Free climbing comparison](https://en.wikipedia.org/wiki/Grade_(climbing)#Free_climbing_comparison)
+
+The PR records no source edition or method for assigning individual score rows.
+The Swedish Climbing Federation gives one point of comparison, using Swedish
+`9-` and French `8a` for Electric Avenue. [Route account, December 8, 2022](https://www.klatterforbundet.se/2022/12/08/freja-shannon-gor-8a-pa-kil-och-harda-alpina-leder/)
+
 #### Generating Test Coverage Report
 
 To generate a test coverage report using Jest run the following command in your terminal:

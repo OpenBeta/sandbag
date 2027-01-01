@@ -19,17 +19,13 @@ describe('Swedish', () => {
     test('6+ > 6-', () => {
       const highGrade = Swedish.getScore('6+')
       const lowGrade = Swedish.getScore('6-')
-      expect(highGrade[0] < lowGrade[1] && highGrade[0] > lowGrade[0])
-      expect(highGrade[1]).toBeGreaterThan(lowGrade[1])
+      expect(highGrade[0]).toBeGreaterThan(lowGrade[1])
     })
 
     test('8- > 7/7+', () => {
       const highGrade = Swedish.getScore('8-')
       const lowGrade = Swedish.getScore('7/7+')
-      expect(highGrade[0] < lowGrade[1] && highGrade[0] > lowGrade[0])
-      if (lowGrade[1] !== undefined && highGrade[1] !== undefined) {
-        expect(highGrade[1]).toBeGreaterThan(lowGrade[1])
-      }
+      expect(highGrade[0]).toBeGreaterThan(lowGrade[1])
     })
 
     test('Slash grade provided', () => {
@@ -37,6 +33,11 @@ describe('Swedish', () => {
       expect(Swedish.getScore('5/5+')).toStrictEqual([51, 55])
       expect(Swedish.getScore('7+/8-')).toStrictEqual([73, 75])
       expect(Swedish.getScore('7+/7')).toStrictEqual([73, 75])
+    })
+
+    test.each(['11+/11', '11+/11+'])('%s uses the highest grade range', (grade) => {
+      expect(Swedish.isType(grade)).toBe(true)
+      expect(Swedish.getScore(grade)).toStrictEqual([106, 107])
     })
   })
 
